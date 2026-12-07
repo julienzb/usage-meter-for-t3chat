@@ -1,0 +1,27 @@
+name: Release Extension
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    env:
+      ZIP_NAME: usage_meter_for_t3chat_${{ github.ref_name }}.zip
+    steps:
+      - uses: actions/checkout@v4
+      - name: Package extension
+        run: |
+          zip -r "$ZIP_NAME" . \
+            -x ".git/*" ".github/*" "README.md"
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: ${{ env.ZIP_NAME }}
+          generate_release_notes: true
